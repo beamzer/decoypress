@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block content %}
+<form method="get"><input type="hidden" name="days" value="{{ days }}">
+<input name="ip" placeholder="Address" aria-label="Address" value="{{ q.get('ip', '') }}">
+<input name="tag" placeholder="Tag or CVE" aria-label="Tag or CVE" value="{{ q.get('tag', '') }}">
+<select name="severity" aria-label="Kind"><option value="">All kinds</option>{% for key, label in series %}<option value="{{ key }}"{% if q.get('severity') == key %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+<button>Filter</button></form>
+<section>{{ m.event_table(rows) }}</section>
+{% if more %}<p><a href="{{ link('/events', before=more) }}">Older requests</a></p>{% endif %}
+{% endblock %}

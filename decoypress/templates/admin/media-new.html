@@ -1,0 +1,8 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<form enctype="multipart/form-data" method="post" action="{{ cfg.url }}/wp-admin/media-new.php" class="media-upload-form type-form validate" id="file-form">
+<p id="async-upload-wrap"><label class="screen-reader-text" for="async-upload">Upload</label><input type="file" name="async-upload" id="async-upload" /><input type="submit" name="html-upload" id="html-upload" class="button button-primary" value="Upload" /></p>
+<input type="hidden" name="post_id" id="post_id" value="0" /><input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce('media-form') }}" />
+</form>
+<p class="max-upload-size">Maximum upload file size: 8 MB.</p>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block heading %}Last {{ periods[days] }}{% endblock %}
+{% block content %}
+<div class="tiles">
+{% for value, label in [(totals.events, 'requests'), (totals.ips, 'addresses'), (totals.attacks, 'attacks'), (totals.logins, 'login attempts'), (totals.accepted, 'let in'), (totals.payloads, 'payloads')] %}
+<section><b>{{ value|number }}</b><span>{{ label }}</span></section>
+{% endfor %}
+</div>
+<section>
+<h2>Requests over time</h2>
+<div class="legend">{% for key, label in series %}<span class="sev {{ key }}">{{ label }}</span>{% endfor %}</div>
+<div class="scroll">
+<svg viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="Requests over time by kind; the table below has the same figures">
+{% for t in chart.ticks %}<line x1="{{ chart.left }}" x2="{{ chart.width }}" y1="{{ t.y }}" y2="{{ t.y }}"/><text x="{{ chart.left - 8 }}" y="{{ t.y + 4 }}" text-anchor="end">{{ t.text }}</text>{% endfor %}
+{% for c in chart.columns %}
+<g><title>{{ c.when }} UTC: {{ c.attack|number }} attacks, {{ c.probe|number }} probes, {{ c.info|number }} other visits</title><rect class="hit" x="{{ c.slot_x }}" y="8" width="{{ chart.slot }}" height="{{ chart.plot }}"/>{% for p in c.parts %}<rect class="bar {{ p.key }}" x="{{ c.x }}" y="{{ p.y }}" width="{{ chart.bar }}" height="{{ p.h }}"{% if loop.last and p.h > 6 %} rx="3"{% endif %}/>{% endfor %}</g>
+{% endfor %}
+{% for l in chart.labels %}<text x="{{ l.x }}" y="{{ chart.height - 6 }}" text-anchor="middle">{{ l.text }}</text>{% endfor %}
+</svg></div>
+<details><summary>Show as table</summary><div class="scroll"><table><thead><tr><th>Period starting (UTC)</th>{% for _, label in series %}<th class="n">{{ label }}</th>{% endfor %}</tr></thead><tbody>
+{% for c in chart.columns|reverse %}<tr><td>{{ c.when }}</td><td class="n">{{ c.attack|number }}</td><td class="n">{{ c.probe|number }}</td><td class="n">{{ c.info|number }}</td></tr>
+{% endfor %}</tbody></table></div></details>
+</section>
+<div class="two">
+<section><h2>Most active addresses</h2><div class="scroll"><table><thead><tr><th>Address</th><th class="n">Attacks</th><th class="n">Requests</th><th>Last seen (UTC)</th></tr></thead><tbody>
+{% for r in ips %}<tr><td><a href="/ip/{{ r.ip }}">{{ r.ip }}</a></td><td class="n">{{ r.attacks|number }}</td><td class="n">{{ r.events|number }}</td><td class="t">{{ r.last|utc }}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">No visitors yet.</td></tr>{% endfor %}</tbody></table></div></section>
+<section><h2>What they were after</h2><div class="scroll"><table><thead><tr><th>Tag</th><th class="n">Requests</th><th class="n">Addresses</th></tr></thead><tbody>
+{% for r in tags %}<tr><td><a href="/events?days={{ days }}&amp;tag={{ r.tag|urlencode }}">{{ r.tag }}</a></td><td class="n">{{ r.events|number }}</td><td class="n">{{ r.ips|number }}</td></tr>
+{% else %}<tr><td colspan="3" class="muted">Nothing recognised yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% for heading, rows in [('Most tried usernames', usernames), ('Most tried passwords', passwords)] %}
+<section><h2>{{ heading }}</h2><div class="scroll"><table><thead><tr><th>Value</th><th class="n">Attempts</th><th class="n">Addresses</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="data">{{ r.value or '(empty)' }}</td><td class="n">{{ r.n|number }}</td><td class="n">{{ r.ips|number }}</td></tr>
+{% else %}<tr><td colspan="3" class="muted">No login attempts yet.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endfor %}
+</div>
+{% endblock %}

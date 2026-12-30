@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block content %}
+<section><div class="scroll"><table><thead><tr><th>SHA-256</th><th>Filename</th><th class="n">Size</th><th class="n">Seen</th><th class="n">Addresses</th><th>Last seen (UTC)</th></tr></thead><tbody>
+{% for r in rows %}<tr><td class="data"><a href="/payloads/{{ r.sha256 }}">{{ r.sha256[:16] }}…</a></td><td class="data">{{ r.filename }}</td><td class="n">{{ r.size|size }}</td><td class="n">{{ r.n|number }}</td><td class="n">{{ r.ips|number }}</td><td class="t">{{ r.last|utc }}</td></tr>
+{% else %}<tr><td colspan="6" class="muted">No payloads captured in this period.</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

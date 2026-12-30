@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block content %}
+<section><dl>
+<dt>Time</dt><dd>{{ e.ts|utc('%Y-%m-%d %H:%M:%S') }} UTC</dd>
+<dt>Address</dt><dd><a href="/ip/{{ e.ip }}">{{ e.ip }}</a></dd>
+<dt>Kind</dt><dd>{{ m.sev(e.severity) }}</dd>
+<dt>Request</dt><dd class="data">{{ e.method }} {{ e.path }}{% if e.query %}?{{ e.query }}{% endif %}</dd>
+<dt>Our answer</dt><dd>{{ e.status }}</dd>
+<dt>Tags</dt><dd>{{ m.tags(e.tags) }}</dd>
+</dl></section>
+{% if files %}<section><h2>Files</h2>{% for f in files %}<div class="data"><a href="/payloads/{{ f.sha256 }}">{{ f.sha256[:16] }}…</a> {{ f.filename }}</div>{% endfor %}</section>{% endif %}
+{% if creds %}<section><h2>Login attempts</h2>{{ m.cred_table(creds, false) }}</section>{% endif %}
+<section><h2>Headers</h2><pre>{% for k, v in e.headers|fromjson %}{{ k }}: {{ v }}
+{% endfor %}</pre></section>
+{% if body %}<section><h2>Body ({{ e.body_size|size }})</h2><pre>{{ body }}</pre></section>{% endif %}
+{% endblock %}

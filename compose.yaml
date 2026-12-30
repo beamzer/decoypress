@@ -1,0 +1,49 @@
+x-hardened: &hardened
+  build: .
+  image: decoypress:1
+  user: "10001:10001"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 64
+  mem_limit: 512m
+  restart: unless-stopped
+  logging:
+    options: {max-size: 10m, max-file: "3"}
+
+services:
+  honeypot:
+    <<: *hardened
+    # No network at all: only your web server can reach it, through the Unix socket,
+    # and nothing inside can reach your network or the internet.
+    network_mode: none
+    command: ["serve", "--uds", "/run/decoypress/decoypress.sock"]
+    volumes:
+      - ./config.toml:/config.toml:ro
+      - ./data:/data
+      - ./run:/run/decoypress
+    healthcheck:
+      # Connects without sending a request, so nothing shows up in the data.
+      test: ["CMD", "python", "-c", "import socket; socket.socket(socket.AF_UNIX).connect('/run/decoypress/decoypress.sock')"]
+      interval: 60s
+      timeout: 5s
+
+  dashboard:
+    <<: *hardened
+    command: ["dashboard", "--host", "0.0.0.0", "--port", "8081"]
+    # Keep 127.0.0.1 here. The dashboard has no login of its own; use an SSH tunnel.
+    ports: ["127.0.0.1:8081:8081"]
+    volumes:
+      - ./config.toml:/config.toml:ro
+      - ./data:/data
+
+  # Only started with: docker compose --profile abuseipdb up -d
+  abuseipdb:
+    <<: *hardened
+    profiles: [abuseipdb]
+    command: ["abuseipdb"]
+    environment:
+      ABUSEIPDB_API_KEY: ${ABUSEIPDB_API_KEY:-}
+    volumes:
+      - ./config.toml:/config.toml:ro
+      - ./data:/data

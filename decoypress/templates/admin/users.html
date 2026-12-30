@@ -1,0 +1,9 @@
+{% extends "admin/layout.html" %}
+{% block action %}<a href="{{ cfg.url }}/wp-admin/user-new.php" class="page-title-action">Add User</a>{% endblock %}
+{% block content %}
+<table class="wp-list-table widefat fixed striped table-view-list users"><thead><tr><th>Username</th><th>Name</th><th>Role</th><th>Posts</th></tr></thead><tbody id="the-list">
+{% for u in cfg.users %}
+<tr id='user-{{ u.id }}'><td class='username column-username'><strong><a href="user-edit.php?user_id={{ u.id }}">{{ u.login }}</a></strong></td><td>{{ u.name }}</td><td>{{ 'Administrator' if u.id == 1 else 'Editor' }}</td><td>{{ cfg.posts|length if u.id == 1 else 0 }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% endblock %}

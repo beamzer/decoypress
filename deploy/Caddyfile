@@ -1,0 +1,11 @@
+# Caddy: add this to your Caddyfile. Certificates are arranged automatically.
+
+blog.example.org {
+	request_body {
+		max_size 10MB
+	}
+	reverse_proxy unix//opt/decoypress/run/decoypress.sock {
+		# Overwrites whatever the visitor sent. The honeypot trusts only this header.
+		header_up X-Real-IP {remote_host}
+	}
+}

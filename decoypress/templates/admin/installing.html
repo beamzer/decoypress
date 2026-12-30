@@ -1,0 +1,19 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<h2>Installing {{ kind }} from uploaded file: {{ filename }}</h2>
+<p>Unpacking the package&#8230;</p>
+{% if package.files %}
+<p>Installing the {{ kind }}&#8230;</p>
+<p>{{ kind|title }} installed successfully.</p>
+{% if kind == 'plugin' %}
+{% set main = package.main or (package.files|list)[0] %}
+<p><a class="button button-primary" href="plugins.php?action=activate&amp;plugin={{ main|urlencode|replace('/', '%2F') }}&amp;_wpnonce={{ nonce('activate-plugin_' + main) }}" target="_parent">Activate Plugin</a> <a href="{{ cfg.url }}/wp-admin/plugin-install.php">Go to Plugin Installer</a></p>
+{% else %}
+{% set slug = (package.files|list)[0].split('/')[0] %}
+<p><a href="themes.php?action=activate&amp;template={{ slug|urlencode }}&amp;stylesheet={{ slug|urlencode }}&amp;_wpnonce={{ nonce('switch-theme_' + slug) }}" class="activatelink"><span aria-hidden="true">Activate</span></a> <a href="{{ cfg.url }}/wp-admin/themes.php" target="_parent">Go to Themes page</a></p>
+{% endif %}
+{% else %}
+<p>The package could not be installed. PCLZIP_ERR_BAD_FORMAT (-10) : Unable to find End of Central Dir Record signature</p>
+<p>{{ kind|title }} installation failed.</p>
+{% endif %}
+{% endblock %}

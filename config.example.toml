@@ -1,0 +1,71 @@
+# Copy to config.toml and edit. Everything you leave out keeps its default.
+
+[site]
+# The public address of the honeypot, without a trailing slash. Required.
+url = "https://blog.example.org"
+title = "Notes from the Workshop"
+tagline = "Projects, repairs and other experiments"
+# Only used to look consistent: how your web server presents itself (nginx or apache).
+server = "nginx"
+php_version = "8.1.27"
+
+# Fake accounts. Only these usernames "exist"; use invented names, never real people.
+[[site.users]]
+login = "admin"
+name = "admin"
+
+[[site.users]]
+login = "editor"
+name = "Site Editor"
+
+# Fake installed plugins and versions. Outdated ones attract exploit attempts.
+[site.plugins]
+"akismet" = "5.3.7"
+"contact-form-7" = "5.7.1"
+"elementor" = "3.18.2"
+"wp-file-manager" = "6.0"
+
+# Change the posts so that your honeypot doesn't look like everyone else's.
+[[site.posts]]
+date = "2025-05-18T09:12:44"
+title = "Restoring an old workbench"
+slug = "restoring-an-old-workbench"
+body = [
+  "The bench had been in the barn for at least thirty years. One leg was shorter than the others and the top had more holes than wood.",
+  "A new top from reclaimed beech, two evenings of sanding and a coat of oil later, it is back in daily use.",
+]
+
+[[site.posts]]
+date = "2025-03-02T14:40:10"
+title = "Hello world!"
+slug = "hello-world"
+body = ["Welcome to WordPress. This is your first post. Edit or delete it, then start writing!"]
+
+[login]
+# Let attackers "succeed" after a number of attempts, so they show what they do next.
+allow_success = true
+# Each IP address gets its own fixed threshold between these two numbers.
+min_attempts = 4
+max_attempts = 15
+# Botnets try once per address: also accept one login per this many failures overall.
+distributed_after = 200
+
+[limits]
+max_body_mb = 10
+payload_quota_mb = 2048
+retention_days = 90
+
+# Addresses or networks that never appear in the blocklist or in abuse reports.
+# Add your own (home, office, monitoring).
+[allowlist]
+networks = ["127.0.0.0/8", "::1/128"]
+
+[blocklist]
+# Attack events needed within the period before an address is listed.
+min_events = 10
+days = 7
+
+[abuseipdb]
+# The key itself goes in .env as ABUSEIPDB_API_KEY.
+dry_run = true
+min_events = 3

@@ -1,0 +1,14 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<p>Create a brand new user and add them to this site.</p>
+<form method="post" name="createuser" id="createuser" class="validate" novalidate="novalidate">
+<input name="action" type="hidden" value="createuser" /><input type="hidden" id="_wpnonce_create-user" name="_wpnonce_create-user" value="{{ nonce('create-user') }}" /><input type="hidden" name="_wp_http_referer" value="/wp-admin/user-new.php" />
+<table class="form-table" role="presentation">
+<tr class="form-field form-required"><th scope="row"><label for="user_login">Username <span class="description">(required)</span></label></th><td><input name="user_login" type="text" id="user_login" value="" /></td></tr>
+<tr class="form-field form-required"><th scope="row"><label for="email">Email <span class="description">(required)</span></label></th><td><input name="email" type="email" id="email" value="" /></td></tr>
+<tr class="form-field"><th scope="row"><label for="pass1">Password</label></th><td><input name="pass1" type="text" id="pass1" value="" autocomplete="new-password" /></td></tr>
+<tr class="form-field"><th scope="row"><label for="role">Role</label></th><td><select name="role" id="role"><option selected='selected' value='subscriber'>Subscriber</option><option value='contributor'>Contributor</option><option value='author'>Author</option><option value='editor'>Editor</option><option value='administrator'>Administrator</option></select></td></tr>
+</table>
+<p class="submit"><input type="submit" name="createuser" id="createusersub" class="button button-primary" value="Add User" /></p>
+</form>
+{% endblock %}

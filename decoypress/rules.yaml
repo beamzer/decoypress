@@ -1,0 +1,195 @@
+# Detection rules. A request can match several rules; each adds its id (and CVE) as a tag.
+#
+# Conditions (all given ones must match, case-insensitive regular expressions):
+#   method, path, query, body, any (path + query + body, decoded),
+#   param (GET or POST parameters by name), header (by name)
+# Result:
+#   id, cve, severity (info | probe | attack; default attack)
+# Optional reaction, only if `plugin` is listed under [site.plugins] in the config:
+#   drop     directory in which an uploaded file seems to appear
+#   respond  status, type and body; {filename} and {url} refer to the uploaded file
+#
+# Requests without a matching rule are recorded all the same.
+
+# --- Plugin and theme vulnerabilities --------------------------------------------------
+
+- id: wp-file-manager
+  cve: CVE-2020-25213
+  path: ^/wp-content/plugins/wp-file-manager/lib/php/connector\.minimal\.php
+  plugin: wp-file-manager
+  drop: /wp-content/plugins/wp-file-manager/lib/files/
+  respond:
+    type: application/json; charset=utf-8
+    body: '{"added":[{"isowner":false,"mime":"text\/x-php","read":1,"write":1,"size":"1","hash":"l1_{filename}","name":"{filename}","phash":"l1_Lw","url":"{url}"}],"removed":[],"changed":[]}'
+    empty: '{"error":["errUnknownCmd"]}'
+
+- id: super-forms
+  cve: CVE-2026-14894
+  path: /admin-ajax\.php$
+  param: {action: ^super_(submit_form|create_nonce)$}
+
+- id: woocommerce-wholesale-lead-capture
+  cve: CVE-2026-27540
+  path: /admin-ajax\.php$
+  param: {action: ^wwlc_file_upload_handler$}
+
+- id: suretriggers
+  cve: CVE-2025-3102
+  any: /sure-triggers/v1/
+
+- id: gutenkit
+  cve: CVE-2024-9234
+  any: /gutenkit/v1/install-active-plugin
+
+- id: hunk-companion
+  cve: CVE-2024-11972
+  any: /hc/v1/themehunk-import
+
+- id: really-simple-security
+  cve: CVE-2024-10924
+  any: /reallysimplessl/v1/two_fa/
+
+- id: wp-query-console
+  cve: CVE-2024-50498
+  any: /wqc/v1/query
+
+- id: litespeed-cache
+  cve: CVE-2024-28000
+  header: {cookie: litespeed_(hash|role)=}
+
+- id: wp-automatic
+  cve: CVE-2024-27956
+  path: /wp-automatic/inc/csv\.php
+
+- id: bricks-builder
+  cve: CVE-2024-25600
+  any: /bricks/v1/render_element
+
+- id: backup-migration
+  cve: CVE-2023-6553
+  path: /backup-backup/includes/backup-heart\.php
+
+- id: royal-elementor-addons
+  cve: CVE-2023-5360
+  param: {action: ^wpr_addons_upload_file$}
+
+- id: essential-addons
+  cve: CVE-2023-32243
+  any: eael-resetpassword-submit
+
+- id: woocommerce-payments
+  cve: CVE-2023-28121
+  header: {x-wcpay-platform-checkout-user: .}
+
+- id: tatsu-builder
+  cve: CVE-2021-25094
+  param: {action: ^add_custom_font$}
+
+- id: kaswara
+  cve: CVE-2021-24284
+  param: {action: ^uploadFontIcon$}
+
+- id: rest-content-injection
+  cve: CVE-2017-1001000
+  any: /wp/v2/posts/\d+[^\n]*[?&\n"{ ]id"?[=:]"?\d+[a-z]
+
+- id: revslider-file-read
+  cve: CVE-2014-9734
+  param: {action: ^revslider_show_image$}
+
+- id: revslider-upload
+  cve: CVE-2014-9735
+  param: {action: ^revslider_ajax_action$}
+
+- id: timthumb
+  cve: CVE-2011-4106
+  path: /(tim)?thumb\.php$
+
+- id: elfinder-connector
+  severity: probe
+  path: /connector(\.minimal)?\.php
+
+# --- Not WordPress, but sprayed at every web server --------------------------------------
+
+- id: phpunit
+  cve: CVE-2017-9841
+  path: /eval-stdin\.php$
+
+- id: php-cgi-injection
+  cve: CVE-2024-4577
+  query: (\xad|\ufffd|%ad)d\s*\+?\s*(allow_url_include|auto_prepend_file|cgi\.)
+
+- id: log4shell
+  cve: CVE-2021-44228
+  any: \$\{(jndi|\$\{|lower:|upper:)
+
+- id: log4shell
+  cve: CVE-2021-44228
+  header: {user-agent: '\$\{(jndi|\$\{|lower:|upper:)'}
+
+- id: other-software-probe
+  severity: probe
+  path: ^/(phpmyadmin|pma|adminer[^/]*\.php|cgi-bin|boaform|HNAP1|actuator|solr|jenkins|manager/html|owa|autodiscover|administrator/|user/login|geoserver|vendor/|_ignition|telescope|laravel)
+
+# --- Generic techniques ------------------------------------------------------------------
+
+- id: php-code
+  any: <\?(php|=)|\b(eval|assert|system|passthru|shell_exec|proc_open)\s*\(\s*(\$|base64_decode|gzinflate|str_rot13|["'])
+
+- id: sql-injection
+  any: \bunion\b[\s/*!()+]{1,20}(all[\s/*!()+]{1,20})?select\b|\b(sleep|benchmark|pg_sleep|extractvalue|updatexml)\s*\(\s*[\d(]|\binformation_schema\b|'\s*(or|and)\s+['\d]+\s*=\s*['\d]
+
+- id: path-traversal
+  any: (\.\.[/\\]){2}|/etc/(passwd|shadow)|php://(filter|input)|(file|phar|expect)://
+
+- id: command-injection
+  any: '[;|`&]\s*(wget|curl|busybox|chmod|nc|bash|sh)\s+[-\w/.]*|\$\((id|whoami|curl|wget)\b|/bin/(ba)?sh\b'
+
+- id: cross-site-scripting
+  any: <script[\s>]|\bon(error|load)\s*=\s*["']?\s*(alert|eval|fetch|document)
+
+- id: option-tampering
+  any: \b(users_can_register|default_role)\b.{0,40}(administrator|\b1\b)
+
+- id: new-admin-attempt
+  method: POST
+  any: (wp_capabilities|\brole\b)["'\]=:\s]{1,6}(%5B|\[)?["']?administrator
+
+- id: installer-access
+  severity: probe
+  path: ^/(wp-admin/)?(install|setup-config|upgrade)\.php$
+
+# --- Searching for secrets, backups and existing backdoors ---------------------------------
+
+- id: config-leak
+  path: /wp-config[^/]*$|^/wp-config\b
+  severity: attack
+
+- id: secret-files
+  path: /\.(env|git|svn|hg|aws|ssh|htpasswd|DS_Store|vscode|idea|npmrc|docker)|/(id_rsa|credentials|secrets?\.(json|ya?ml))$
+
+- id: backup-files
+  severity: probe
+  path: \.(sql|bak|old|orig|save|swp|tar|t?gz|7z|rar|dump)$|/(backup|site|www|public_html|wordpress|db)[^/]*\.zip$
+
+- id: debug-log
+  severity: probe
+  path: /(debug|error|errors|error_log)(\.log)?$
+
+- id: phpinfo
+  severity: probe
+  path: /(phpinfo|info|php_info|test|i|pi)\.php$
+
+- id: webshell-search
+  path: ^(?!/wp-admin/about\.php$).*/(alfa|alfanew|wso\d*|c99|r57|b374k|shell\d*|cmd|mini|marijuana|leaf|leafmailer[\d.]*|gel4y|up|upl|uploader|xleet[\w-]*|0x|wp-22|wp-conflg|wp-l0gin|mushr00w\w*|doc|about|radio|simple|ws|1index|lock360|bypass|chosen|moon|byp|filemanager)\.php\d?$
+
+- id: php-in-uploads
+  path: ^/wp-content/uploads/.*\.(php\d?|phtml|phar)$
+
+- id: plugin-enumeration
+  severity: probe
+  path: ^/wp-content/plugins/[^/]+/(readme\.txt|changelog\.(txt|md))$
+
+- id: scanner
+  severity: probe
+  header: {user-agent: wpscan|nikto|sqlmap|nuclei|zgrab|masscan|gobuster|dirbuster|feroxbuster|\bffuf|acunetix|nessus|l9explore|l9tcpid|wfuzz}

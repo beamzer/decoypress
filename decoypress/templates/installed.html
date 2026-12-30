@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+	<meta name="viewport" content="width=device-width" />
+	<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+	<meta name="robots" content="noindex,nofollow" />
+	<title>WordPress &rsaquo; {{ 'Update' if upgrade else 'Installation' }}</title>
+	{% for h, p in [('dashicons','wp-includes'),('buttons','wp-includes'),('forms','wp-admin'),('l10n','wp-admin'),('install','wp-admin')] %}
+<link rel='stylesheet' id='{{ h }}-css' href='{{ cfg.url }}/{{ p }}/css/{{ h }}.min.css?ver={{ wp_version }}' type='text/css' media='all' />
+	{% endfor %}
+</head>
+<body class="wp-core-ui">
+<p id="logo">WordPress</p>
+{% if upgrade %}
+<h1>No Update Required</h1>
+<p>Your WordPress database is already up to date!</p>
+<p class="step"><a class="button button-large" href="{{ cfg.url }}/">Continue</a></p>
+{% else %}
+<h1>Already Installed</h1><p>You appear to have already installed WordPress. To reinstall please clear your old database tables first.</p><p class="step"><a href="{{ cfg.url }}/wp-login.php" class="button button-large">Log In</a></p>
+{% endif %}
+</body></html>

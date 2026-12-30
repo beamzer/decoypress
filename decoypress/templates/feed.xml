@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"
+	xmlns:content="http://purl.org/rss/1.0/modules/content/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:atom="http://www.w3.org/2005/Atom"
+	xmlns:sy="http://purl.org/rss/1.0/modules/syndication/"
+	>
+
+<channel>
+	<title>{{ 'Comments for ' if comments }}{{ cfg.title }}</title>
+	<atom:link href="{{ cfg.url }}/{{ 'comments/' if comments }}feed/" rel="self" type="application/rss+xml" />
+	<link>{{ cfg.url }}</link>
+	<description>{{ cfg.tagline }}</description>
+	<lastBuildDate>{{ posts[0].date.strftime('%a, %d %b %Y %H:%M:%S +0000') if posts }}</lastBuildDate>
+	<language>en-US</language>
+	<sy:updatePeriod>hourly</sy:updatePeriod>
+	<sy:updateFrequency>1</sy:updateFrequency>
+	<generator>https://wordpress.org/?v={{ wp_version }}</generator>
+{% if not comments %}
+{% for p in posts %}
+	<item>
+		<title>{{ p.title }}</title>
+		<link>{{ cfg.url }}{{ p.path }}</link>
+		<dc:creator><![CDATA[{{ cfg.users[0].name }}]]></dc:creator>
+		<pubDate>{{ p.date.strftime('%a, %d %b %Y %H:%M:%S +0000') }}</pubDate>
+		<category><![CDATA[Uncategorized]]></category>
+		<guid isPermaLink="false">{{ cfg.url }}/?p={{ p.id }}</guid>
+		<description>{{ p.body[0] }}</description>
+	</item>
+{% endfor %}
+{% endif %}
+</channel>
+</rss>

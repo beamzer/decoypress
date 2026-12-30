@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html class="wp-toolbar"
+	lang="en-US">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<title>{{ title }} &lsaquo; {{ cfg.title }} &#8212; WordPress</title>
+<script type="text/javascript">
+var ajaxurl = '/wp-admin/admin-ajax.php',
+	pagenow = '{{ current.split('.')[0] }}';
+</script>
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<link rel='stylesheet' href='{{ cfg.url }}/wp-admin/load-styles.php?c=0&amp;dir=ltr&amp;load%5Bchunk_0%5D=dashicons,admin-bar,common,forms,admin-menu,dashboard,list-tables,edit,revisions,media,themes,about,nav-menus,wp-poi&amp;load%5Bchunk_1%5D=nter,widgets,site-icon,l10n,buttons,wp-auth-check&amp;ver={{ wp_version }}' type='text/css' media='all' />
+<meta name='robots' content='noindex, nofollow' />
+</head>
+<body class="wp-admin wp-core-ui js {{ current|replace('.', '-') }} auto-fold admin-bar branch-6-8 version-6-8-1 admin-color-fresh locale-en-us no-customize-support svg wp-theme-{{ theme }}">
+<div id="wpwrap">
+<div id="adminmenumain" role="navigation" aria-label="Main menu">
+<div id="adminmenuback"></div>
+<div id="adminmenuwrap">
+<ul id="adminmenu">
+{% for url, label, icon in menu %}
+	<li class="wp-first-item {{ 'wp-has-current-submenu wp-menu-open current' if url == parent else 'wp-not-current-submenu' }} menu-top menu-icon-{{ icon }}"><a href='{{ url }}' class="menu-top {{ 'wp-has-current-submenu current' if url == parent else 'wp-not-current-submenu' }}"><div class="wp-menu-arrow"><div></div></div><div class='wp-menu-image dashicons-before dashicons-{{ icon }}' aria-hidden='true'><br /></div><div class='wp-menu-name'>{{ label }}</div></a></li>
+{% endfor %}
+</ul>
+</div>
+</div>
+<div id="wpcontent">
+<div id="wpadminbar" class="nojq">
+	<div class="quicklinks" id="wp-toolbar" role="navigation" aria-label="Toolbar">
+		<ul role='menu' id='wp-admin-bar-root-default' class="ab-top-menu"><li role='group' id='wp-admin-bar-wp-logo' class="menupop"><a class='ab-item' role="menuitem" href='{{ cfg.url }}/wp-admin/about.php'><span class="ab-icon" aria-hidden="true"></span></a></li><li role='group' id='wp-admin-bar-site-name' class="menupop"><a class='ab-item' role="menuitem" href='{{ cfg.url }}/'>{{ cfg.title }}</a></li></ul>
+		<ul role='menu' id='wp-admin-bar-top-secondary' class="ab-top-secondary ab-top-menu"><li role='group' id='wp-admin-bar-my-account' class="menupop"><a class='ab-item' role="menuitem" href='{{ cfg.url }}/wp-admin/profile.php'>Howdy, <span class="display-name">{{ user.name }}</span></a></li><li role='group' id='wp-admin-bar-logout'><a class='ab-item' role="menuitem" href='{{ cfg.url }}/wp-login.php?action=logout&amp;_wpnonce={{ nonce('log-out') }}'>Log Out</a></li></ul>
+	</div>
+</div>
+<div id="wpbody" role="main">
+<div id="wpbody-content">
+<div class="wrap">
+<h1{% if current != 'index.php' %} class="wp-heading-inline"{% endif %}>{{ title }}</h1>
+{% block action %}{% endblock %}
+<hr class="wp-header-end">
+{% if notice %}<div id="message" class="updated notice is-dismissible"><p>{{ notice }}</p></div>{% endif %}
+{% if error %}<div class="notice notice-error"><p>{{ error }}</p></div>{% endif %}
+{% block content %}{% endblock %}
+</div>
+<div class="clear"></div></div>
+<div class="clear"></div></div>
+<div class="clear"></div></div>
+<div id="wpfooter" role="contentinfo">
+	<p id="footer-left" class="alignleft"><span id="footer-thankyou">Thank you for creating with <a href="https://wordpress.org/">WordPress</a>.</span></p>
+	<p id="footer-upgrade" class="alignright"><strong>Version {{ wp_version }}</strong></p>
+	<div class="clear"></div>
+</div>
+<div class="clear"></div></div>
+</body>
+</html>

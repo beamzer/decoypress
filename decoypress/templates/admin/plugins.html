@@ -1,0 +1,10 @@
+{% extends "admin/layout.html" %}
+{% block action %}<a href="{{ cfg.url }}/wp-admin/plugin-install.php" class="page-title-action">Add Plugin</a>{% endblock %}
+{% block content %}
+<form method="post" id="bulk-action-form"><input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce('bulk-plugins') }}" />
+<table class="wp-list-table widefat plugins"><thead><tr><th class="column-primary">Plugin</th><th>Description</th></tr></thead><tbody id="the-list">
+{% for slug, version in cfg.plugins.items() %}
+<tr class="active" data-slug="{{ slug }}" data-plugin="{{ slug }}/{{ slug }}.php"><td class="plugin-title column-primary"><strong>{{ plugin_name(slug) }}</strong><div class="row-actions visible"><span class='deactivate'><a href="plugins.php?action=deactivate&amp;plugin={{ slug }}%2F{{ slug }}.php&amp;_wpnonce={{ nonce('deactivate-' + slug) }}">Deactivate</a></span></div></td><td class="column-description desc"><div class="active second plugin-version-author-uri">Version {{ version }}</div></td></tr>
+{% endfor %}
+</tbody></table></form>
+{% endblock %}

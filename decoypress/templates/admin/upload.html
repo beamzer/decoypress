@@ -1,0 +1,10 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<div class="upload-{{ kind }}" style="display:block">
+	<p class="install-help">If you have a {{ kind }} in a .zip format, you may install or update it by uploading it here.</p>
+	<form method="post" enctype="multipart/form-data" class="wp-upload-form" action="{{ cfg.url }}/wp-admin/update.php?action=upload-{{ kind }}">
+		<input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce(kind + '-upload') }}" /><input type="hidden" name="_wp_http_referer" value="/wp-admin/{{ kind }}-install.php" />		<label class="screen-reader-text" for="{{ kind }}zip">{{ kind|title }} zip file</label>
+		<input type="file" id="{{ kind }}zip" name="{{ kind }}zip" accept=".zip" />
+		<input type="submit" name="install-{{ kind }}-submit" id="install-{{ kind }}-submit" class="button" value="Install Now" />	</form>
+</div>
+{% endblock %}

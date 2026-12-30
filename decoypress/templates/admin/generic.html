@@ -1,0 +1,23 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+{% if current == 'edit.php' %}
+<table class="wp-list-table widefat fixed striped table-view-list posts"><thead><tr><th>Title</th><th>Author</th><th>Categories</th><th>Date</th></tr></thead><tbody>
+{% for p in cfg.posts %}
+<tr id="post-{{ p.id }}"><td class="title column-title"><strong><a class="row-title" href="post.php?post={{ p.id }}&amp;action=edit">{{ p.title }}</a></strong></td><td>{{ cfg.users[0].name }}</td><td>Uncategorized</td><td>Published<br />{{ p.date.strftime('%Y/%m/%d') }}</td></tr>
+{% endfor %}
+</tbody></table>
+{% elif current == 'options-general.php' %}
+<form method="post" action="options.php" novalidate="novalidate">
+<input type='hidden' name='option_page' value='general' /><input type="hidden" name="action" value="update" /><input type="hidden" id="_wpnonce" name="_wpnonce" value="{{ nonce('general-options') }}" />
+<table class="form-table" role="presentation">
+<tr><th scope="row"><label for="blogname">Site Title</label></th><td><input name="blogname" type="text" id="blogname" value="{{ cfg.title }}" class="regular-text" /></td></tr>
+<tr><th scope="row"><label for="siteurl">WordPress Address (URL)</label></th><td><input name="siteurl" type="url" id="siteurl" value="{{ cfg.url }}" class="regular-text code" /></td></tr>
+<tr><th scope="row"><label for="home">Site Address (URL)</label></th><td><input name="home" type="url" id="home" value="{{ cfg.url }}" class="regular-text code" /></td></tr>
+<tr><th scope="row">Membership</th><td><label for="users_can_register"><input name="users_can_register" type="checkbox" id="users_can_register" value="1" /> Anyone can register</label></td></tr>
+</table>
+<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="Save Changes" /></p>
+</form>
+{% else %}
+<p>No items found.</p>
+{% endif %}
+{% endblock %}

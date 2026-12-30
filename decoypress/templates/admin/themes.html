@@ -1,0 +1,9 @@
+{% extends "admin/layout.html" %}
+{% block action %}<a href="{{ cfg.url }}/wp-admin/theme-install.php" class="hide-if-no-js page-title-action">Add Theme</a>{% endblock %}
+{% block content %}
+<div class="theme-browser"><div class="themes wp-clearfix">
+{% for slug, name in [('twentytwentyfive','Twenty Twenty-Five'),('twentytwentyfour','Twenty Twenty-Four'),('twentytwentythree','Twenty Twenty-Three')] %}
+<div class="theme{{ ' active' if loop.first }}" data-slug="{{ slug }}"><div class="theme-screenshot"><img src="{{ cfg.url }}/wp-content/themes/{{ slug }}/screenshot.png" alt="" /></div><div class="theme-id-container"><h2 class="theme-name" id="{{ slug }}-name">{% if loop.first %}<span>Active:</span> {% endif %}{{ name }}</h2>{% if not loop.first %}<div class="theme-actions"><a class="button activate" href="themes.php?action=activate&amp;stylesheet={{ slug }}&amp;_wpnonce={{ nonce('switch-theme_' + slug) }}">Activate</a></div>{% endif %}</div></div>
+{% endfor %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<div class="fileedit-sub"><h2>{{ 'Editing' }} {{ file }}</h2></div>
+<div id="templateside"><h2 id="{{ kind }}-files-label">{{ kind|title }} Files</h2><ul role="tree">
+{% for f in files %}<li role="none"><a href="{{ kind }}-editor.php?file={{ f|urlencode }}&amp;{% if kind == 'plugin' %}plugin={{ f|urlencode }}{% else %}theme={{ theme }}{% endif %}">{{ f }}</a></li>
+{% endfor %}
+</ul></div>
+<form name="template" id="template" action="{{ kind }}-editor.php" method="post">
+	<input type="hidden" id="nonce" name="nonce" value="{{ nonce('edit-' + kind) }}" /><input type="hidden" name="_wp_http_referer" value="/wp-admin/{{ kind }}-editor.php" />
+	<div><label for="newcontent" id="theme-plugin-editor-label">Selected file content:</label>
+	<textarea cols="70" rows="25" name="newcontent" id="newcontent" aria-describedby="editor-keyboard-trap-help-1">{{ content }}</textarea>
+	<input type="hidden" name="action" value="update" /><input type="hidden" name="file" value="{{ file }}" />
+	{% if kind == 'plugin' %}<input type="hidden" name="plugin" value="{{ file }}" />{% else %}<input type="hidden" name="theme" value="{{ theme }}" />{% endif %}
+	</div>
+	<p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="Update File" /></p>
+</form>
+{% endblock %}
