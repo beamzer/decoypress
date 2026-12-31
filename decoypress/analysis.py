@@ -52,11 +52,12 @@ def top_ips(db, start: float, limit: int = 15) -> list:
 
 
 def top_tags(db, start: float, limit: int = 15) -> list:
+    """What probes and attacks were about. Ordinary visits have tags too, but no target."""
     marks = ",".join("?" * len(_NOISE))
     return db.execute(
         "SELECT tag, COUNT(*) events, COUNT(DISTINCT e.ip) ips FROM event_tags t"
         " JOIN events e ON e.id=t.event_id"
-        f" WHERE t.ts>=? AND tag NOT IN ({marks}) GROUP BY tag ORDER BY events DESC LIMIT ?",
+        f" WHERE t.ts>=? AND e.severity<>'info' AND tag NOT IN ({marks}) GROUP BY tag ORDER BY events DESC LIMIT ?",
         (start, *_NOISE, limit),
     ).fetchall()
 

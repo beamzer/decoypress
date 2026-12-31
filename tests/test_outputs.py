@@ -61,6 +61,16 @@ def test_activity_covers_empty_buckets(busy):
     assert len(rows) == 8 and sum(r["attack"] for r in rows) == 6
 
 
+def test_ordinary_visits_are_not_listed_as_targets(client):
+    css = "/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=5.7.1"
+    for path in ("/", css, "/author/admin/"):
+        client.get(path)
+    assert analysis.top_tags(client.store.db, analysis.since(1)) == []
+    client.get("/wp-content/plugins/contact-form-7/readme.txt")
+    tags = {r["tag"] for r in analysis.top_tags(client.store.db, analysis.since(1))}
+    assert tags == {"installed-plugin:contact-form-7", "plugin-enumeration"}
+
+
 def test_report(busy):
     text = analysis.markdown_report(busy.store.db, 7, "Test")
     assert "CVE-2020-25213" in text and f"`{PUBLIC}`" in text
