@@ -152,8 +152,9 @@ def create_app(cfg: Config) -> Starlette:
             return render("missing.html", request, 404, title="Not found")
         creds = db.execute("SELECT * FROM credentials WHERE event_id=? LIMIT 200", (row["id"],)).fetchall()
         files = db.execute("SELECT * FROM sightings WHERE event_id=?", (row["id"],)).fetchall()
+        posts = db.execute("SELECT * FROM posts WHERE event_id=? ORDER BY id", (row["id"],)).fetchall()
         return render("event.html", request, title=f"Request {row['id']}", e=row, creds=creds,
-                      files=files, body=printable(row["body"] or b""))
+                      files=files, posts=[analysis.with_hosts(p) for p in posts], body=printable(row["body"] or b""))
 
     def address(request):
         ip = request.path_params["ip"]
@@ -171,8 +172,19 @@ def create_app(cfg: Config) -> Starlette:
             "SELECT user_agent, COUNT(*) n FROM events WHERE ip=? GROUP BY 1 ORDER BY n DESC LIMIT 10",
             (ip,)).fetchall()
         files = db.execute("SELECT * FROM sightings WHERE ip=? ORDER BY ts DESC LIMIT 50", (ip,)).fetchall()
+        posts = db.execute("SELECT * FROM posts WHERE ip=? ORDER BY id DESC LIMIT 50", (ip,)).fetchall()
         return render("address.html", request, title=ip, ip=ip, s=summary, rows=rows, creds=creds,
-                      agents=agents, files=files)
+                      agents=agents, files=files, posts=[analysis.with_hosts(p) for p in posts])
+
+    def posts(request):
+        _, begin = start(request)
+        return render("posts.html", request, title="Posts", rows=analysis.recent_posts(db, begin, 300))
+
+    def post(request):
+        row = db.execute("SELECT * FROM posts WHERE id=?", (request.path_params["id"],)).fetchone()
+        if row is None:
+            return render("missing.html", request, 404, title="Not found")
+        return render("post.html", request, title=row["title"] or "(no title)", p=row)
 
     def payloads(request):
         _, begin = start(request)
@@ -205,6 +217,7 @@ def create_app(cfg: Config) -> Starlette:
             Route("/", overview), Route("/events", events), Route("/events/{id:int}", event),
             Route("/ip/{ip}", address), Route("/payloads", payloads),
             Route("/payloads/{sha}", payload), Route("/logins", logins), Route("/style.css", style),
+            Route("/posts", posts), Route("/posts/{id:int}", post),
         ],
         # Refuses other host names, so a website you visit can't reach this by DNS rebinding.
         middleware=[Middleware(TrustedHostMiddleware,

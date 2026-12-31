@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import json
 import time
 from datetime import datetime, timezone
+
+from .posts import hosts
 
 # Tags that say where something happened, not what it was about.
 _NOISE = ("login-attempt", "login-page", "admin-area", "rest-api", "xmlrpc", "not-found",
@@ -80,6 +83,17 @@ def recent_payloads(db, start: float, limit: int = 50) -> list:
     ).fetchall()
 
 
+def recent_posts(db, start: float, limit: int = 100) -> list[dict]:
+    rows = db.execute(
+        "SELECT id, event_id, ts, ip, source, title, substr(content, 1, 200) start, links"
+        " FROM posts WHERE ts>=? ORDER BY id DESC LIMIT ?", (start, limit)).fetchall()
+    return [with_hosts(r) for r in rows]
+
+
+def with_hosts(row) -> dict:
+    return {**dict(row), "hosts": hosts(json.loads(row["links"]))}
+
+
 def attackers(db, start: float, minimum: int) -> list:
     """Addresses with at least `minimum` attack events: the basis for blocking."""
     return db.execute(
@@ -130,5 +144,9 @@ def markdown_report(db, days: int, title: str) -> str:
         "## Captured payloads", "",
         *table("SHA-256|Filename|Size|Seen",
                ((code(r["sha256"]), code(r["filename"]), r["size"], r["n"]) for r in recent_payloads(db, start, 15))),
+        "## Posts by intruders", "",
+        *table("Title|Links to|Address",
+               ((code(r["title"]), code(" ".join(r["hosts"])), code(r["ip"]))
+                for r in recent_posts(db, start, 15))),
     ]
     return "\n".join(lines)

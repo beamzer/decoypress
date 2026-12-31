@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% import "macros.html" as m %}
+{% block content %}
+<section><dl>
+<dt>Time</dt><dd><a href="/events/{{ p.event_id }}">{{ p.ts|utc('%Y-%m-%d %H:%M:%S') }}</a> UTC</dd>
+<dt>Address</dt><dd>{{ m.address(p.ip) }}</dd>
+<dt>Via</dt><dd>{{ p.source }}</dd>
+</dl></section>
+{% if p.links != '[]' %}<section><h2>Links in this post</h2><pre>{% for u in p.links|fromjson %}{{ u }}
+{% endfor %}</pre></section>{% endif %}
+<section><h2>Text</h2>{% if p.content|length < p.size %}<p class="muted">Shortened: the first {{ p.content|length|number }} of {{ p.size|number }} characters. The full request is under Files on the request page, unless the payload quota was full.</p>{% endif %}<pre>{{ p.content }}</pre></section>
+{% endblock %}

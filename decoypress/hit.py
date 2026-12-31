@@ -30,6 +30,7 @@ class Hit:
     severity: str = "info"
     credential_ids: list[int] = field(default_factory=list)
     payloads: list[tuple[str, str]] = field(default_factory=list)
+    posts: list = field(default_factory=list)
 
     def __post_init__(self):
         self.headers = {k.lower(): v for k, v in self.header_list}

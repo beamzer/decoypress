@@ -15,7 +15,7 @@ from starlette.applications import Starlette
 from starlette.requests import ClientDisconnect, Request
 from starlette.responses import Response
 
-from . import THEME, THEME_VERSION, WP_VERSION
+from . import THEME, THEME_VERSION, WP_VERSION, posts
 from .auth import Auth
 from .classify import classify, load_rules
 from .config import Config, plugin_name
@@ -109,6 +109,11 @@ class Honeypot:
                 "Learn more about troubleshooting WordPress.</a></p>",
                 500,
             )
+        if "post-login-activity" in hit.tags:
+            try:
+                hit.posts = posts.extract(hit)
+            except Exception:  # the request itself must still be recorded
+                log.exception("could not read a post")
         try:
             self.store.save(hit, response.status_code)
         except Exception:
@@ -257,6 +262,11 @@ def create_app(cfg: Config) -> App:
     async def lifespan(_):
         if not (honeypot.assets / "wp-includes").is_dir():
             log.warning("no WordPress assets in %s: run tools/fetch_assets.py", honeypot.assets)
+        try:
+            if n := posts.backfill(honeypot.store, honeypot.vault):
+                log.info("found %d posts in earlier requests", n)
+        except Exception:
+            log.exception("could not search earlier requests for posts")
         task = asyncio.create_task(housekeeping())
         yield
         task.cancel()

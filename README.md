@@ -19,6 +19,9 @@ internet ─> your web server (TLS) ─> Unix socket ─> honeypot (container wi
   individual passwords. After 4 to 15 attempts (fixed per address) a login "succeeds".
 - **Fake admin area:** plugin, theme and media uploads, the file editor and new users all
   seem to work. Later visits to an "installed" webshell are recorded too.
+- **Posts by intruders:** bots that got in often publish spam through XML-RPC, the REST API or
+  the admin area. The title, text and links are kept and shown in the dashboard, but never
+  published on your site.
 - **REST API, user enumeration, plugin readmes, comments and feeds** answer like the real thing.
 - **Recognises exploits** with the rules in [`decoypress/rules.yaml`](decoypress/rules.yaml).
   Requests that match no rule are still recorded.

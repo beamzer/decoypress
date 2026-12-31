@@ -10,11 +10,11 @@
 <header><div>
 <strong>DecoyPress</strong>
 <nav>
-{% for url, label in [('/', 'Overview'), ('/events', 'Requests'), ('/logins', 'Logins'), ('/payloads', 'Payloads')] %}
+{% for url, label in [('/', 'Overview'), ('/events', 'Requests'), ('/logins', 'Logins'), ('/posts', 'Posts'), ('/payloads', 'Payloads')] %}
 <a href="{{ url }}?days={{ days }}"{% if path == url %} aria-current="page"{% endif %}>{{ label }}</a>
 {% endfor %}
 </nav>
-{% if path in ('/', '/events', '/logins', '/payloads') %}
+{% if path in ('/', '/events', '/logins', '/posts', '/payloads') %}
 <nav class="period" aria-label="Period">
 {% for d, label in periods.items() %}<a href="{{ link(path, days=d, before=None) }}"{% if d == days %} aria-current="true"{% endif %}>{{ label }}</a>
 {% endfor %}</nav>

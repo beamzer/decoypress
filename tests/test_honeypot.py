@@ -7,6 +7,8 @@ import zipfile
 
 import pytest
 
+from decoypress.posts import backfill
+
 
 def make_zip(files):
     buf = io.BytesIO()
@@ -238,6 +240,72 @@ def test_xmlrpc_login_and_upload(client):
     assert client.get(up["url"]).text == "ok-1"
 
 
+def posts(client):
+    return [dict(r) for r in client.store.db.execute("SELECT * FROM posts ORDER BY id")]
+
+
+def test_posts_by_intruders_are_kept_but_never_published(admin, last):
+    spam = {"title": "Cheap <b>pills</b>", "description": 'Buy <a href="https://spam.test/a?b=1">here</a>.',
+            "mt_text_more": "More at http://other.test/x."}
+    login = ("admin", "guess2")
+    number = call(admin, "metaWeblog.newPost", "1", *login, spam, True)
+    [p] = posts(admin)
+    assert p["event_id"] == last()["id"] and p["source"] == "metaWeblog.newPost"
+    assert p["title"] == "Cheap <b>pills</b>" and p["content"].endswith("\n\nMore at http://other.test/x.")
+    assert json.loads(p["links"]) == ["https://spam.test/a?b=1", "http://other.test/x"]
+    for path in ("/", f"/?p={number}", "/feed/", "/wp-json/wp/v2/posts", "/?s=pills"):
+        assert "spam.test" not in admin.get(path).text, path
+
+
+@pytest.mark.parametrize("method, params", [
+    ("wp.newPost", (1, "U", "P", {"post_title": "T", "post_content": "C"})),
+    ("wp.editPost", (1, "U", "P", 5, {"post_title": "T", "post_content": "C"})),
+    ("wp.newPage", (1, "U", "P", {"title": "T", "description": "C"}, True)),
+    ("wp.editPage", (1, 7, "U", "P", {"title": "T", "description": "C"}, True)),
+    ("metaWeblog.editPost", (5, "U", "P", {"title": "T", "description": xmlrpc.client.Binary(b"C")})),
+    ("blogger.newPost", ("key", 1, "U", "P", "<title>T</title>C", True)),
+])
+def test_every_xmlrpc_way_to_post(admin, method, params):
+    params = tuple({"U": "admin", "P": "guess2"}.get(p, p) if isinstance(p, str) else p for p in params)
+    call(admin, method, *params)
+    call(admin, "system.multicall", [{"methodName": method, "params": list(params)}] * 2)
+    assert [(p["source"], p["title"], p["content"]) for p in posts(admin)] == [(method, "T", "C")] * 3
+
+
+def test_posts_through_rest_and_admin(admin, last):
+    admin.post("/wp-json/wp/v2/posts", json={"title": {"raw": "T1"}, "content": "C1"})
+    admin.post("/?rest_route=/wp/v2/pages/3", data={"title": "T2", "content": "C2"})
+    admin.post("/wp-admin/post.php", data={"action": "editpost", "post_title": "T3", "content": "C3"})
+    assert [(p["title"], p["content"]) for p in posts(admin)] == [("T1", "C1"), ("T2", "C2"), ("T3", "C3")]
+    # Strange input: always recorded, never an error
+    for body in (b'{"title":"\\ud800x","content":"y"}', b"[" * 100000, b"[1]", b'{"title":5}', b"\xff"):
+        before = last()["id"]
+        r = admin.post("/wp-json/wp/v2/posts", content=body, headers={"Content-Type": "application/json"})
+        assert r.status_code == 201 and last()["id"] == before + 1
+    assert [p["title"] for p in posts(admin)][3:] == ["?x"]
+
+
+def test_refused_posts_are_not_listed(client):
+    with pytest.raises(xmlrpc.client.Fault):
+        call(client, "metaWeblog.newPost", 1, "nobody", "x", {"title": "T"}, True)
+    client.post("/wp-json/wp/v2/posts", json={"title": "T"})
+    client.post("/wp-admin/post.php", data={"post_title": "T"})
+    assert posts(client) == []
+
+
+def test_earlier_posts_are_found_once(admin):
+    long = "word " * 30000  # larger than the part of a body kept with the request
+    for text in ("short", long):
+        call(admin, "metaWeblog.newPost", 1, "admin", "guess2", {"title": "T", "description": text}, True)
+    before = posts(admin)
+    db = admin.store.db
+    db.execute("DELETE FROM posts")
+    db.execute("DELETE FROM meta WHERE key='posts-backfilled'")
+    assert backfill(admin.store, admin.hp.vault) == 2
+    assert posts(admin) == before and before[1]["content"] == long
+    assert backfill(admin.store, admin.hp.vault) == 0
+
+
 def test_pingback_is_recorded_not_fetched(client, last, monkeypatch):
     import socket
     monkeypatch.setattr(socket, "create_connection", lambda *a, **k: pytest.fail("outbound connection"))
@@ -383,11 +451,12 @@ def test_file_manager_lure(client, last):
 
 def test_purge(admin, cfg):
     admin.post("/wp-admin/media-new.php", files={"async-upload": ("a.txt", b"hello there " * 20)})
+    admin.post("/wp-admin/post.php", data={"post_title": "T"})
     db = admin.store.db
-    for table, col in [("events", "ts"), ("event_tags", "ts"), ("credentials", "ts"), ("accepted", "ts"),
+    for table, col in [("events", "ts"), ("posts", "ts"), ("event_tags", "ts"), ("credentials", "ts"), ("accepted", "ts"),
                        ("sightings", "ts"), ("planted", "ts"), ("payloads", "first_seen")]:
         db.execute(f"UPDATE {table} SET {col}={col}-100*86400")
-    assert admin.store.purge(90) == 4
-    for table in ("events", "event_tags", "credentials", "accepted", "sightings", "planted", "payloads"):
+    assert admin.store.purge(90) == 5
+    for table in ("events", "posts", "event_tags", "credentials", "accepted", "sightings", "planted", "payloads"):
         assert db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0] == 0, table
     assert not [p for p in (cfg.data_dir / "payloads").rglob("*") if p.is_file()]

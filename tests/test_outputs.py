@@ -52,6 +52,19 @@ def test_dashboard_marks_allowlisted_addresses(busy, cfg):
         assert "Allowlisted" not in dash.get("/ip/9.9.9.9").text
 
 
+def test_dashboard_and_report_show_posts(admin, cfg):
+    admin.post("/wp-json/wp/v2/posts", json={
+        "title": "<script>alert(1)</script>", "content": "<img src=x> <a href='https://spam.test/x'>go</a>"})
+    event, post = admin.store.db.execute("SELECT event_id, id FROM posts").fetchone()
+    with TestClient(create_dashboard(cfg), base_url="http://127.0.0.1") as dash:
+        for page in ("/posts", f"/posts/{post}", f"/events/{event}", "/ip/203.0.113.7"):
+            text = dash.get(page).text
+            assert "&lt;script&gt;alert(1)" in text and "spam.test" in text, page
+            assert "<script" not in text and "<img" not in text and 'href="https://spam' not in text, page
+        assert dash.get("/posts/999").status_code == 404
+    assert "| `spam.test` |" in analysis.markdown_report(admin.store.db, 7, "Test")
+
+
 def test_dashboard_refuses_other_hosts(dash):
     assert dash.get("/", headers={"Host": "evil.test"}).status_code == 400
 

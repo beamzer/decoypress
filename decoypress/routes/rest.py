@@ -27,14 +27,21 @@ PRIVATE = ("settings", "themes", "plugins", "templates", "template-parts", "glob
            "font-families")
 
 
-def route(hp, hit):
+def api_path(hit) -> str | None:
+    """The REST route of a request, such as /wp/v2/posts, or None if it is something else."""
     if hit.path == "/wp-json" or hit.path.startswith("/wp-json/"):
         path = hit.path[len("/wp-json"):]
     elif "rest_route" in hit.query and hit.path in ("/", "/index.php"):
         path = hit.query["rest_route"]
     else:
         return None
-    path = "/" + path.strip("/")
+    return "/" + path.strip("/")
+
+
+def route(hp, hit):
+    path = api_path(hit)
+    if path is None:
+        return None
     hit.tag("rest-api", "probe")
     if hit.method == "OPTIONS":
         data, status, total = {}, 200, None

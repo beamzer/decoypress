@@ -8,6 +8,7 @@
 <dt>Our answer</dt><dd>{{ e.status }}</dd>
 <dt>Tags</dt><dd>{{ m.tags(e.tags) }}</dd>
 </dl></section>
+{% if posts %}<section><h2>Posts</h2>{{ m.post_table(posts, false) }}</section>{% endif %}
 {% if files %}<section><h2>Files</h2>{% for f in files %}<div class="data"><a href="/payloads/{{ f.sha256 }}">{{ f.sha256[:16] }}…</a> {{ f.filename }}</div>{% endfor %}</section>{% endif %}
 {% if creds %}<section><h2>Login attempts</h2>{{ m.cred_table(creds, false) }}</section>{% endif %}
 <section><h2>Headers</h2><pre>{% for k, v in e.headers|fromjson %}{{ k }}: {{ v }}

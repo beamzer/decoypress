@@ -22,3 +22,10 @@
 {% endfor %}
 </tbody></table></div>
 {% endmacro %}
+{% macro post_table(rows, show_ip=true) %}
+<div class="scroll"><table><thead><tr><th>Time (UTC)</th>{% if show_ip %}<th>Address</th>{% endif %}<th>Title</th><th>Links to</th><th>Via</th></tr></thead><tbody>
+{% for p in rows %}
+<tr><td class="t">{{ p.ts|utc('%b %d %H:%M:%S') }}</td>{% if show_ip %}<td class="t">{{ address(p.ip) }}</td>{% endif %}<td><a href="/posts/{{ p.id }}">{{ p.title[:160] or '(no title)' }}</a></td><td class="data">{{ p.hosts[:5]|join(', ') }}{% if p.hosts|length > 5 %} and {{ p.hosts|length - 5 }} more{% endif %}</td><td>{{ p.source }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No posts captured in this period.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endmacro %}

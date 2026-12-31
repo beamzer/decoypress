@@ -71,6 +71,21 @@ CREATE TABLE IF NOT EXISTS sightings (
 CREATE INDEX IF NOT EXISTS sightings_sha ON sightings(sha256);
 CREATE INDEX IF NOT EXISTS sightings_event ON sightings(event_id);
 
+CREATE TABLE IF NOT EXISTS posts (
+    id INTEGER PRIMARY KEY,
+    event_id INTEGER NOT NULL,
+    ts REAL NOT NULL,
+    ip TEXT NOT NULL,
+    source TEXT NOT NULL,
+    title TEXT NOT NULL,
+    content TEXT NOT NULL,
+    size INTEGER NOT NULL,
+    links TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS posts_ts ON posts(ts);
+CREATE INDEX IF NOT EXISTS posts_ip ON posts(ip, ts);
+CREATE INDEX IF NOT EXISTS posts_event ON posts(event_id);
+
 CREATE TABLE IF NOT EXISTS planted (
     path TEXT PRIMARY KEY,
     ts REAL NOT NULL,
@@ -159,6 +174,7 @@ class Store:
                 "INSERT INTO sightings VALUES (?,?,?,?,?)",
                 [(sha, event_id, ts, hit.ip, name[:255]) for sha, name in hit.payloads],
             )
+            self.add_posts(hit.posts, event_id, ts, hit.ip)
             with_tx.execute("COMMIT")
         except BaseException:
             with_tx.execute("ROLLBACK")
@@ -186,6 +202,14 @@ class Store:
             )
         return event_id
 
+    def add_posts(self, posts, event_id: int, ts: float, ip: str) -> None:
+        self.db.executemany(
+            "INSERT INTO posts (event_id, ts, ip, source, title, content, size, links)"
+            " VALUES (?,?,?,?,?,?,?,?)",
+            [(event_id, ts, ip, p.source, p.title, p.content, p.size, json.dumps(p.links))
+             for p in posts],
+        )
+
     # Files that attackers "uploaded": only the path and a harmless output string.
 
     def plant(self, paths: dict[str, str], ip: str) -> None:
@@ -203,7 +227,8 @@ class Store:
         """Delete everything older than the retention period. Returns removed events."""
         cutoff = time.time() - days * 86400
         n = self.db.execute("DELETE FROM events WHERE ts<?", (cutoff,)).rowcount
-        for table in ("event_tags", "credentials", "accepted", "sightings", "planted", "reports"):
+        for table in ("event_tags", "credentials", "accepted", "sightings", "posts", "planted",
+                      "reports"):
             self.db.execute(f"DELETE FROM {table} WHERE ts<?", (cutoff,))
         orphans = self.db.execute(
             "SELECT sha256 FROM payloads WHERE first_seen<?"

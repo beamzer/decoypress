@@ -224,6 +224,8 @@ class Session:
             at = 0
         elif prefix == "blogger" or method in ("metaWeblog.deletePost", "metaWeblog.getUsersBlogs"):
             at = 1 if name in ("getUsersBlogs", "getUserInfo") else 2
+        elif method == "wp.editPage":
+            at = 2  # the page number comes first
         else:
             at = 1
         if len(params) < at + 2:
