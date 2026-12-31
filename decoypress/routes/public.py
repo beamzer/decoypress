@@ -3,11 +3,14 @@
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
 from .. import THEME
 from ..config import plugin_name
 
 _STATIC = re.compile(r"\.(css|js|png|gif|jpe?g|svg|webp|woff2?|ttf|eot|ico|map|html|txt|json|xml|pot|md)$")
+# Files of fake plugins that our own pages link to, as <plugin>/<path>.
+_PLUGIN_FILES = Path(__file__).resolve().parent.parent / "plugin_files"
 # PHP files that exist in every install and print nothing when requested directly.
 _SILENT = {
     "/wp-blog-header.php", "/wp-config.php", "/wp-cron.php", "/wp-load.php", "/wp-settings.php",
@@ -73,7 +76,7 @@ def route(hp, hit):
     if m := re.fullmatch(r"/author/([^/]+)/?", path):
         user = next((u for u in cfg.users if u.slug == m[1]), None)
         if user:
-            hit.tag("user-enumeration", "probe")
+            hit.tag("author-page")  # linked under every post; ?author=N is the suspicious route
             return front(hp, "author", heading=user.name, posts=cfg.posts if user.id == 1 else [])
     if path in ("/category/uncategorized", "/category/uncategorized/"):
         return front(hp, "category", heading="Uncategorized", posts=cfg.posts)
@@ -134,6 +137,9 @@ def _plugin(hp, hit, slug: str, rest: str):
     version = hp.cfg.plugins.get(slug)
     if version is None:
         return None
+    if file := hp.asset(slug + rest, _PLUGIN_FILES):
+        hit.tag("installed-plugin:" + slug)  # every browser loads these with the homepage
+        return file
     hit.tag("installed-plugin:" + slug, "probe")
     if rest.lower() == "/readme.txt":
         text = hp.templates.get_template("plugin-readme.txt").render(

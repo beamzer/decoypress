@@ -205,11 +205,12 @@ class Honeypot:
         )
         return Response(body, status, {"Content-Type": "text/html"})
 
-    def asset(self, path: str) -> Response | None:
-        """A static file from the official WordPress release, if we have it."""
+    def asset(self, path: str, base: Path | None = None) -> Response | None:
+        """A static file from the official WordPress release (or from `base`), if we have it."""
+        base = base or self.assets
         try:
-            target = (self.assets / path.lstrip("/")).resolve()
-            if not target.is_relative_to(self.assets) or not target.is_file():
+            target = (base / path.lstrip("/")).resolve()
+            if not target.is_relative_to(base) or not target.is_file():
                 return None
         except (OSError, ValueError):  # null bytes, absurdly long names
             return None

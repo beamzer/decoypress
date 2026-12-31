@@ -1,5 +1,6 @@
 import io
 import json
+import re
 import threading
 import xmlrpc.client
 import zipfile
@@ -336,6 +337,37 @@ def test_ordinary_visits_are_not_attacks(client):
         client.get(path)
     bad = client.store.db.execute("SELECT path, tags FROM events WHERE severity='attack'").fetchall()
     assert [tuple(r) for r in bad] == []
+
+
+def test_browsing_our_own_pages_is_an_ordinary_visit(client, last):
+    """Whatever our pages link to must exist, and loading it must not look suspicious."""
+    todo, seen = ["/"], set()
+    while todo:
+        path = todo.pop()
+        if path in seen:
+            continue
+        seen.add(path)
+        r = client.get(path)
+        if path.startswith(("/wp-includes/", "/wp-content/themes/")):
+            continue  # from the WordPress release, which the tests don't download
+        assert r.status_code == 200, path
+        assert last()["severity"] == "info", (path, last()["tags"])
+        if r.headers["content-type"].startswith("text/html"):
+            # Stylesheets and links that people can click; not the API links in <link rel>.
+            found = re.findall(r"<link rel='stylesheet'[^>]*href='([^']+)", r.text)
+            found += re.findall(r'<a [^>]*href="([^"]+)', r.text)
+            todo += [u.removeprefix("https://blog.test") or "/" for u in found
+                     if u.startswith("https://blog.test")]
+    assert "/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=5.7.1" in seen
+    assert "/author/admin/" in seen
+
+
+def test_plugin_files_only_for_installed_plugins(client, cfg):
+    path = "/wp-content/plugins/contact-form-7/includes/css/styles.css"
+    r = client.get(path)
+    assert r.headers["content-type"].startswith("text/css") and "x-powered-by" not in r.headers
+    del cfg.plugins["contact-form-7"]
+    assert client.get(path).status_code == 404
 
 
 def test_file_manager_lure(client, last):
