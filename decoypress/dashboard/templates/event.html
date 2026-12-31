@@ -2,7 +2,7 @@
 {% block content %}
 <section><dl>
 <dt>Time</dt><dd>{{ e.ts|utc('%Y-%m-%d %H:%M:%S') }} UTC</dd>
-<dt>Address</dt><dd><a href="/ip/{{ e.ip }}">{{ e.ip }}</a></dd>
+<dt>Address</dt><dd>{{ m.address(e.ip) }}</dd>
 <dt>Kind</dt><dd>{{ m.sev(e.severity) }}</dd>
 <dt>Request</dt><dd class="data">{{ e.method }} {{ e.path }}{% if e.query %}?{{ e.query }}{% endif %}</dd>
 <dt>Our answer</dt><dd>{{ e.status }}</dd>

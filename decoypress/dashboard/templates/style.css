@@ -40,6 +40,7 @@ td.t { white-space: nowrap; }
 .data { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; overflow-wrap: anywhere; }
 pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; max-height: 600px; overflow-y: auto; }
 .tag { display: inline-block; margin: 0 6px 2px 0; font-size: 13px; }
+.allowed { display: inline-block; margin-left: 6px; padding: 0 6px; border: 1px solid var(--muted); border-radius: 4px; color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1.5; vertical-align: middle; white-space: nowrap; }
 .sev::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; background: var(--info); }
 .sev.attack::before { background: var(--attack); }
 .sev.probe::before { background: var(--probe); }

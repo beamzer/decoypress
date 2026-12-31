@@ -1,11 +1,13 @@
 {% macro sev(s) %}<span class="sev {{ s }}">{{ {'attack': 'Attack', 'probe': 'Probe', 'info': 'Visit'}[s] }}</span>{% endmacro %}
+{% macro allowed(ip) %}{% if cfg.allowlisted(ip) %} <span class="allowed" title="On your allowlist: never in the blocklist or in abuse reports">Allowlisted</span>{% endif %}{% endmacro %}
+{% macro address(ip) %}<a href="/ip/{{ ip }}">{{ ip }}</a>{{ allowed(ip) }}{% endmacro %}
 {% macro tags(raw) %}{% for t in raw|fromjson %}<a class="tag" href="/events?days=90&amp;tag={{ t|urlencode }}">{{ t }}</a>{% endfor %}{% endmacro %}
 {% macro event_table(rows, show_ip=true) %}
 <div class="scroll"><table>
 <thead><tr><th>Time (UTC)</th>{% if show_ip %}<th>Address</th>{% endif %}<th>Kind</th><th>Request</th><th class="n">Status</th><th>Tags</th></tr></thead>
 <tbody>
 {% for r in rows %}
-<tr><td class="t"><a href="/events/{{ r.id }}">{{ r.ts|utc('%b %d %H:%M:%S') }}</a></td>{% if show_ip %}<td class="t"><a href="/ip/{{ r.ip }}">{{ r.ip }}</a></td>{% endif %}<td class="t">{{ sev(r.severity) }}</td><td class="data">{{ r.method }} {{ r.path[:160] }}{% if r.query %}?{{ r.query[:120] }}{% endif %}</td><td class="n">{{ r.status }}</td><td>{{ tags(r.tags) }}</td></tr>
+<tr><td class="t"><a href="/events/{{ r.id }}">{{ r.ts|utc('%b %d %H:%M:%S') }}</a></td>{% if show_ip %}<td class="t">{{ address(r.ip) }}</td>{% endif %}<td class="t">{{ sev(r.severity) }}</td><td class="data">{{ r.method }} {{ r.path[:160] }}{% if r.query %}?{{ r.query[:120] }}{% endif %}</td><td class="n">{{ r.status }}</td><td>{{ tags(r.tags) }}</td></tr>
 {% else %}<tr><td colspan="6" class="muted">Nothing recorded for this selection.</td></tr>
 {% endfor %}
 </tbody></table></div>
@@ -15,7 +17,7 @@
 <thead><tr><th>Time (UTC)</th>{% if show_ip %}<th>Address</th>{% endif %}<th>Username</th><th>Password</th><th>Via</th><th>Result</th></tr></thead>
 <tbody>
 {% for c in rows %}
-<tr><td class="t">{% if c.event_id %}<a href="/events/{{ c.event_id }}">{{ c.ts|utc('%b %d %H:%M:%S') }}</a>{% else %}{{ c.ts|utc('%b %d %H:%M:%S') }}{% endif %}</td>{% if show_ip %}<td class="t"><a href="/ip/{{ c.ip }}">{{ c.ip }}</a></td>{% endif %}<td class="data">{{ c.username }}</td><td class="data">{{ c.password }}</td><td>{{ c.source }}</td><td>{{ 'Let in' if c.accepted else 'Refused' }}</td></tr>
+<tr><td class="t">{% if c.event_id %}<a href="/events/{{ c.event_id }}">{{ c.ts|utc('%b %d %H:%M:%S') }}</a>{% else %}{{ c.ts|utc('%b %d %H:%M:%S') }}{% endif %}</td>{% if show_ip %}<td class="t">{{ address(c.ip) }}</td>{% endif %}<td class="data">{{ c.username }}</td><td class="data">{{ c.password }}</td><td>{{ c.source }}</td><td>{{ 'Let in' if c.accepted else 'Refused' }}</td></tr>
 {% else %}<tr><td colspan="6" class="muted">No login attempts in this period.</td></tr>
 {% endfor %}
 </tbody></table></div>

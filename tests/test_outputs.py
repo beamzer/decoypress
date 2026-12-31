@@ -42,6 +42,16 @@ def test_dashboard_pages_are_safe(dash, busy):
     assert dash.get("/events/999").status_code == dash.get("/payloads/x").status_code == 404
 
 
+def test_dashboard_marks_allowlisted_addresses(busy, cfg):
+    sha, event = busy.store.db.execute("SELECT sha256, event_id FROM sightings").fetchone()
+    pages = ["/", "/events", "/logins", f"/events/{event}", f"/payloads/{sha}", f"/ip/{PUBLIC}"]
+    with TestClient(create_dashboard(cfg), base_url="http://127.0.0.1") as dash:
+        assert not [p for p in pages if "Allowlisted" in dash.get(p).text]
+        cfg.allow_networks = [ipaddress.ip_network("8.8.0.0/16")]
+        assert not [p for p in pages if "Allowlisted" not in dash.get(p).text]
+        assert "Allowlisted" not in dash.get("/ip/9.9.9.9").text
+
+
 def test_dashboard_refuses_other_hosts(dash):
     assert dash.get("/", headers={"Host": "evil.test"}).status_code == 400
 

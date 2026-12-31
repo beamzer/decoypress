@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% import "macros.html" as m %}
 {% block heading %}Last {{ periods[days] }}{% endblock %}
 {% block content %}
 <div class="tiles">
@@ -23,7 +23,7 @@
 </section>
 <div class="two">
 <section><h2>Most active addresses</h2><div class="scroll"><table><thead><tr><th>Address</th><th class="n">Attacks</th><th class="n">Requests</th><th>Last seen (UTC)</th></tr></thead><tbody>
-{% for r in ips %}<tr><td><a href="/ip/{{ r.ip }}">{{ r.ip }}</a></td><td class="n">{{ r.attacks|number }}</td><td class="n">{{ r.events|number }}</td><td class="t">{{ r.last|utc }}</td></tr>
+{% for r in ips %}<tr><td>{{ m.address(r.ip) }}</td><td class="n">{{ r.attacks|number }}</td><td class="n">{{ r.events|number }}</td><td class="t">{{ r.last|utc }}</td></tr>
 {% else %}<tr><td colspan="4" class="muted">No visitors yet.</td></tr>{% endfor %}</tbody></table></div></section>
 <section><h2>What they were after</h2><div class="scroll"><table><thead><tr><th>Tag</th><th class="n">Requests</th><th class="n">Addresses</th></tr></thead><tbody>
 {% for r in tags %}<tr><td><a href="/events?days={{ days }}&amp;tag={{ r.tag|urlencode }}">{{ r.tag }}</a></td><td class="n">{{ r.events|number }}</td><td class="n">{{ r.ips|number }}</td></tr>

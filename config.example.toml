@@ -56,6 +56,7 @@ payload_quota_mb = 2048
 retention_days = 90
 
 # Addresses or networks that never appear in the blocklist or in abuse reports.
+# The dashboard marks them as "Allowlisted".
 # Add your own (home, office, monitoring).
 [allowlist]
 networks = ["127.0.0.0/8", "::1/128"]

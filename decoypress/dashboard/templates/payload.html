@@ -1,7 +1,7 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% import "macros.html" as m %}
 {% block content %}
 <section><dl><dt>SHA-256</dt><dd class="data">{{ p.sha256 }}</dd><dt>Size</dt><dd>{{ p.size|size }}</dd><dt>First seen</dt><dd>{{ p.first_seen|utc }} UTC</dd></dl></section>
-<section><h2>Seen</h2><div class="scroll"><table>{% for s in seen %}<tr><td class="t">{% if s.event_id %}<a href="/events/{{ s.event_id }}">{{ s.ts|utc }}</a>{% else %}{{ s.ts|utc }}{% endif %}</td><td><a href="/ip/{{ s.ip }}">{{ s.ip }}</a></td><td class="data">{{ s.filename }}</td></tr>{% endfor %}</table></div></section>
+<section><h2>Seen</h2><div class="scroll"><table>{% for s in seen %}<tr><td class="t">{% if s.event_id %}<a href="/events/{{ s.event_id }}">{{ s.ts|utc }}</a>{% else %}{{ s.ts|utc }}{% endif %}</td><td>{{ m.address(s.ip) }}</td><td class="data">{{ s.filename }}</td></tr>{% endfor %}</table></div></section>
 {% if p.listing != '[]' %}<section><h2>Files in the archive</h2><pre>{% for n in p.listing|fromjson %}{{ n }}
 {% endfor %}</pre></section>{% endif %}
 <section><h2>Content (first 64 KB)</h2>{% if content is none %}<p class="muted">Not stored: the payload quota was full.</p>{% else %}<pre>{{ content }}</pre>{% endif %}</section>

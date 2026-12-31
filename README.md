@@ -79,6 +79,9 @@ an SSH tunnel, then visit <http://localhost:8081>:
 ssh -L 8081:127.0.0.1:8081 your-server
 ```
 
+Addresses on your allowlist are marked "Allowlisted". After changing `config.toml`, restart
+the containers with `docker compose restart`.
+
 The main results are also available on the command line:
 
 ```sh
